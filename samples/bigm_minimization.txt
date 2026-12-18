@@ -1,0 +1,13 @@
+# Big-M Minimizasyon Testi (>= ve = kısıtları içerir, 5 Değişken, 4 Kısıt)
+# Min Z = 3*X1 + 4*X2 + 10*X3 + 12*X4 + 15*X5
+# Kısıt 1: X1 + X2 + X3 + X4 + X5 = 4
+# Kısıt 2: X1 + 2*X2 + X3 + X4 + X5 >= 6
+# Kısıt 3: X1 <= 2
+# Kısıt 4: X2 <= 3
+# Beklenen Optimal Sonuç: X1 = 2, X2 = 2, X3 = 0, X4 = 0, X5 = 0, Z* = 14
+NAME: Big-M Minimizasyon (5 Değişken, 4 Kısıt)
+OBJ: MIN 3 4 10 12 15
+CON: 1 1 1 1 1 = 4
+CON: 1 2 1 1 1 >= 6
+CON: 1 0 0 0 0 <= 2
+CON: 0 1 0 0 0 <= 3

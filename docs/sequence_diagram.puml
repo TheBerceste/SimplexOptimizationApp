@@ -1,0 +1,59 @@
+@startuml SimplexSequenceDiagram
+actor Kullanıcı
+participant Program
+participant ConsoleInterface
+participant ProblemParser
+participant BigMSimplexSolver
+participant SimplexTableau
+
+Kullanıcı -> Program : dotnet run (Menü seçimi: 1 veya --file)
+activate Program
+
+Program -> ProblemParser : ParseFile("samples/group2_hand_solved_5var_4con.txt")
+activate ProblemParser
+ProblemParser --> Program : LinearProgram (5 değişken, 4 kısıt)
+deactivate ProblemParser
+
+Program -> BigMSimplexSolver : Solve(linearProgram)
+activate BigMSimplexSolver
+
+BigMSimplexSolver -> SimplexTableau : new SimplexTableau(linearProgram)
+activate SimplexTableau
+note right of SimplexTableau
+  1) Negatif RHS normalizasyonu
+  2) S (aylak), E (artık), A (yapay) ekleme
+  3) Big-M Z satırı kanonikleştirme
+end note
+SimplexTableau --> BigMSimplexSolver : başlangıç tablosu
+deactivate SimplexTableau
+
+loop İterasyonlar (Z satırında negatif katsayı olduğu sürece)
+    BigMSimplexSolver -> SimplexTableau : FindEnteringColumn()
+    activate SimplexTableau
+    SimplexTableau --> BigMSimplexSolver : pivotCol (en negatif Z katsayısı)
+    deactivate SimplexTableau
+
+    alt pivotCol == -1 (Tüm Z katsayıları >= 0)
+        BigMSimplexSolver -> SimplexTableau : HasPositiveArtificialInBasis()
+        SimplexTableau --> BigMSimplexSolver : false (Optimal) / true (Infeasible)
+        BigMSimplexSolver -> SimplexTableau : CreateSnapshot(...)
+        BigMSimplexSolver -> SimplexTableau : ExtractVariables() & GetObjectiveValue()
+    else pivotCol >= 0
+        BigMSimplexSolver -> SimplexTableau : FindLeavingRow(pivotCol, out ratios)
+        SimplexTableau --> BigMSimplexSolver : pivotRow (min oran) veya -1 (Unbounded)
+        BigMSimplexSolver -> SimplexTableau : CreateSnapshot(...)
+        BigMSimplexSolver -> SimplexTableau : Pivot(pivotRow, pivotCol)
+    end
+end
+
+BigMSimplexSolver --> Program : SimplexSolution (Durum, Z*, X1..Xn, İterasyonlar)
+deactivate BigMSimplexSolver
+
+Program -> ConsoleInterface : FormatSolutionReport(linearProgram, solution)
+activate ConsoleInterface
+ConsoleInterface --> Program : biçimlendirilmiş tablolar ve özet metin
+deactivate ConsoleInterface
+
+Program --> Kullanıcı : Sonuçların ve iterasyon tablolarının ekrana yazdırılması
+deactivate Program
+@enduml

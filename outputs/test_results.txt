@@ -1,0 +1,209 @@
+﻿======================================================================
+  ENM301 / YZM205 - SIMPLEX OTOMATİK TEST VE DOĞRULAMA RAPORU
+  Tarih: 2026-12-19 02:24:22
+======================================================================
+
+[TEST-1] 2. Grup Elle Çözümlü Ana Örnek (5 Değişken, 4 Kısıt, Max) -> BAŞARILI (PASS)
+  Beklenen Durum     : Optimal
+  Gerçekleşen Durum  : Optimal
+  Beklenen Z*        : 2363.6364
+  Gerçekleşen Z*     : 2363.6364
+
+Problem: 2. Grup Ana Örneği (5 Değişken, 4 Kısıt)
+  Max Z = 40*X1 + 30*X2 + 50*X3 + 25*X4 + 35*X5
+  Kısıtlar:
+    (1) 2*X1 + 1*X2 + 3*X3 + 1*X4 + 2*X5 <= 120
+    (2) 1*X1 + 2*X2 + 2*X3 + 3*X4 + 1*X5 <= 100
+    (3) 3*X1 + 2*X2 + 1*X3 + 1*X4 + 2*X5 <= 110
+    (4) 1*X1 + 1*X2 + 2*X3 + 2*X4 + 3*X5 <= 90
+    X1..X5 >= 0
+
+--- Başlangıç Tablosu (İterasyon 0) ---
+Temel           X1        X2        X3        X4        X5        S1        S2        S3        S4       RHS     Ratio
+----------------------------------------------------------------------------------------------------------------------
+Z              -40       -30       -50       -25       -35         0         0         0         0         0         -
+S1               2         1       [3]         1         2         1         0         0         0       120        40
+S2               1         2         2         3         1         0         1         0         0       100        50
+S3               3         2         1         1         2         0         0         1         0       110       110
+S4               1         1         2         2         3         0         0         0         1        90        45
+  Not: Pivot kararı: En negatif Z katsayısı -50 -> Giren: X3, Çıkan: S1 (min oran = 40).
+
+--- İterasyon 1 Tablosu ---
+Temel           X1        X2        X3        X4        X5        S1        S2        S3        S4       RHS     Ratio
+----------------------------------------------------------------------------------------------------------------------
+Z            -6.67    -13.33         0     -8.33     -1.67     16.67         0         0         0      2000         -
+X3            0.67      0.33         1      0.33      0.67      0.33         0         0         0        40       120
+S2           -0.33    [1.33]         0      2.33     -0.33     -0.67         1         0         0        20        15
+S3            2.33      1.67         0      0.67      1.33     -0.33         0         1         0        70        42
+S4           -0.33      0.33         0      1.33      1.67     -0.67         0         0         1        10        30
+  Not: Pivot kararı: En negatif Z katsayısı -13.33 -> Giren: X2, Çıkan: S2 (min oran = 15).
+
+--- İterasyon 2 Tablosu ---
+Temel           X1        X2        X3        X4        X5        S1        S2        S3        S4       RHS     Ratio
+----------------------------------------------------------------------------------------------------------------------
+Z              -10         0         0        15        -5        10        10         0         0      2200         -
+X3            0.75         0         1     -0.25      0.75       0.5     -0.25         0         0        35     46.67
+X2           -0.25         1         0      1.75     -0.25      -0.5      0.75         0         0        15         -
+S3          [2.75]         0         0     -2.25      1.75       0.5     -1.25         1         0        45     16.36
+S4           -0.25         0         0      0.75      1.75      -0.5     -0.25         0         1         5         -
+  Not: Pivot kararı: En negatif Z katsayısı -10 -> Giren: X1, Çıkan: S3 (min oran = 16,36).
+
+--- İterasyon 3 Tablosu ---
+Temel           X1        X2        X3        X4        X5        S1        S2        S3        S4       RHS     Ratio
+----------------------------------------------------------------------------------------------------------------------
+Z                0         0         0      6.82      1.36     11.82      5.45      3.64         0   2363.64         -
+X3               0         0         1      0.36      0.27      0.36      0.09     -0.27         0     22.73         -
+X2               0         1         0      1.55     -0.09     -0.45      0.64      0.09         0     19.09         -
+X1               1         0         0     -0.82      0.64      0.18     -0.45      0.36         0     16.36         -
+S4               0         0         0      0.55      1.91     -0.45     -0.36      0.09         1      9.09         -
+  Not: Z satırındaki tüm indirgenmiş maliyet katsayıları >= 0 -> Optimal çözüme ulaşıldı.
+
+=== ÇÖZÜM ÖZETİ ===
+  Durum : Optimal (Optimal çözüme başarıyla ulaşıldı.)
+  Z*    = 2363.6364
+  Karar Değişkenleri:
+    X1 = 16.3636
+    X2 = 19.0909
+    X3 = 22.7273
+    X4 = 0
+    X5 = 0
+  Aylak / Artık / Yapay Değişkenler:
+    S1 = 0
+    S2 = 0
+    S3 = 0
+    S4 = 9.0909
+----------------------------------------------------------------------
+
+[TEST-2] Big-M Minimizasyon (>= ve = Kısıtları, 5 Değişken, 4 Kısıt) -> BAŞARILI (PASS)
+  Beklenen Durum     : Optimal
+  Gerçekleşen Durum  : Optimal
+  Beklenen Z*        : 14
+  Gerçekleşen Z*     : 14
+
+Problem: Big-M Minimizasyon (5 Değişken, 4 Kısıt)
+  Min Z = 3*X1 + 4*X2 + 10*X3 + 12*X4 + 15*X5
+  Kısıtlar:
+    (1) 1*X1 + 1*X2 + 1*X3 + 1*X4 + 1*X5 = 4
+    (2) 1*X1 + 2*X2 + 1*X3 + 1*X4 + 1*X5 >= 6
+    (3) 1*X1 + 0*X2 + 0*X3 + 0*X4 + 0*X5 <= 2
+    (4) 0*X1 + 1*X2 + 0*X3 + 0*X4 + 0*X5 <= 3
+    X1..X5 >= 0
+
+--- Başlangıç Tablosu (İterasyon 0) ---
+Temel           X1        X2        X3        X4        X5        A1        E1        A2        S1        S2       RHS     Ratio
+--------------------------------------------------------------------------------------------------------------------------------
+Z            -2M+3     -3M+4    -2M+10    -2M+12    -2M+15         0         M         0         0         0      -10M         -
+A1               1         1         1         1         1         1         0         0         0         0         4         4
+A2               1       [2]         1         1         1         0        -1         1         0         0         6         3
+S1               1         0         0         0         0         0         0         0         1         0         2         -
+S2               0         1         0         0         0         0         0         0         0         1         3         3
+  Not: Pivot kararı: En negatif Z katsayısı -3M+4 -> Giren: X2, Çıkan: A2 (min oran = 3).
+
+--- İterasyon 1 Tablosu ---
+Temel           X1        X2        X3        X4        X5        A1        E1        A2        S1        S2       RHS     Ratio
+--------------------------------------------------------------------------------------------------------------------------------
+Z          -0.5M+1         0   -0.5M+8  -0.5M+10  -0.5M+13         0   -0.5M+2    1.5M-2         0         0     -M-12         -
+A1           [0.5]         0       0.5       0.5       0.5         1       0.5      -0.5         0         0         1         2
+X2             0.5         1       0.5       0.5       0.5         0      -0.5       0.5         0         0         3         6
+S1               1         0         0         0         0         0         0         0         1         0         2         2
+S2            -0.5         0      -0.5      -0.5      -0.5         0       0.5      -0.5         0         1         0         -
+  Not: Pivot kararı: En negatif Z katsayısı -0.5M+1 -> Giren: X1, Çıkan: A1 (min oran = 2).
+
+--- İterasyon 2 Tablosu ---
+Temel           X1        X2        X3        X4        X5        A1        E1        A2        S1        S2       RHS     Ratio
+--------------------------------------------------------------------------------------------------------------------------------
+Z                0         0         7         9        12       M-2         1       M-1         0         0       -14         -
+X1               1         0         1         1         1         2         1        -1         0         0         2         -
+X2               0         1         0         0         0        -1        -1         1         0         0         2         -
+S1               0         0        -1        -1        -1        -2        -1         1         1         0         0         -
+S2               0         0         0         0         0         1         1        -1         0         1         1         -
+  Not: Z satırındaki tüm indirgenmiş maliyet katsayıları >= 0 -> Optimal çözüme ulaşıldı.
+
+=== ÇÖZÜM ÖZETİ ===
+  Durum : Optimal (Optimal çözüme başarıyla ulaşıldı.)
+  Z*    = 14
+  Karar Değişkenleri:
+    X1 = 2
+    X2 = 2
+    X3 = 0
+    X4 = 0
+    X5 = 0
+  Aylak / Artık / Yapay Değişkenler:
+    A1 = 0
+    E1 = 0
+    A2 = 0
+    S1 = 0
+    S2 = 1
+----------------------------------------------------------------------
+
+[TEST-3] Sınırsız Çözüm Kontrolü (Unbounded) -> BAŞARILI (PASS)
+  Beklenen Durum     : Unbounded
+  Gerçekleşen Durum  : Unbounded
+
+Problem: Sınırsız Çözüm Örneği (Unbounded)
+  Max Z = 2*X1 + 1*X2
+  Kısıtlar:
+    (1) 1*X1 + -1*X2 <= 10
+    (2) 2*X1 + -1*X2 <= 40
+    X1..X2 >= 0
+
+--- Başlangıç Tablosu (İterasyon 0) ---
+Temel           X1        X2        S1        S2       RHS     Ratio
+--------------------------------------------------------------------
+Z               -2        -1         0         0         0         -
+S1             [1]        -1         1         0        10        10
+S2               2        -1         0         1        40        20
+  Not: Pivot kararı: En negatif Z katsayısı -2 -> Giren: X1, Çıkan: S1 (min oran = 10).
+
+--- İterasyon 1 Tablosu ---
+Temel           X1        X2        S1        S2       RHS     Ratio
+--------------------------------------------------------------------
+Z                0        -3         2         0        20         -
+X1               1        -1         1         0        10         -
+S2               0       [1]        -2         1        20        20
+  Not: Pivot kararı: En negatif Z katsayısı -3 -> Giren: X2, Çıkan: S2 (min oran = 20).
+
+--- İterasyon 2 Tablosu ---
+Temel           X1        X2        S1        S2       RHS     Ratio
+--------------------------------------------------------------------
+Z                0         0        -4         3        80         -
+X1               1         0        -1         1        30         -
+X2               0         1        -2         1        20         -
+  Not: Giren değişken S1 sütununda pozitif eleman yok -> Sınırsız çözüm (Unbounded).
+
+=== ÇÖZÜM ÖZETİ ===
+  Durum : Unbounded (Problem sınırsızdır (Unbounded): S1 sınırsız büyütülebilir.)
+----------------------------------------------------------------------
+
+[TEST-4] Çözümsüz Problem Kontrolü (Big-M Infeasible) -> BAŞARILI (PASS)
+  Beklenen Durum     : Infeasible
+  Gerçekleşen Durum  : Infeasible
+
+Problem: Çözümsüz Problem Örneği (Infeasible)
+  Max Z = 3*X1 + 2*X2
+  Kısıtlar:
+    (1) 1*X1 + 1*X2 <= 4
+    (2) 1*X1 + 1*X2 >= 10
+    X1..X2 >= 0
+
+--- Başlangıç Tablosu (İterasyon 0) ---
+Temel           X1        X2        S1        E1        A1       RHS     Ratio
+------------------------------------------------------------------------------
+Z             -M-3      -M-2         0         M         0      -10M         -
+S1             [1]         1         1         0         0         4         4
+A1               1         1         0        -1         1        10        10
+  Not: Pivot kararı: En negatif Z katsayısı -M-3 -> Giren: X1, Çıkan: S1 (min oran = 4).
+
+--- İterasyon 1 Tablosu ---
+Temel           X1        X2        S1        E1        A1       RHS     Ratio
+------------------------------------------------------------------------------
+Z                0         1       M+3         M         0    -6M+12         -
+X1               1         1         1         0         0         4         -
+A1               0         0        -1        -1         1         6         -
+  Not: Yapay değişken temelde pozitif değerle kaldı -> Çözüm YOK (Infeasible).
+
+=== ÇÖZÜM ÖZETİ ===
+  Durum : Infeasible (Problem çözümsüzdür (Infeasible): Kısıtlar aynı anda sağlanamıyor.)
+----------------------------------------------------------------------
+
+TOPLAM SONUÇ: 4/4 test başarıyla geçti.

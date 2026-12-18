@@ -1,0 +1,6 @@
+# Çözümsüz (Infeasible) Problem Testi (Big-M Yapay Değişken Kontrolü)
+# Max Z = 3*X1 + 2*X2  |  X1 + X2 <= 4  ve  X1 + X2 >= 10 (aynı anda sağlanamaz)
+NAME: Çözümsüz Problem Örneği (Infeasible)
+OBJ: MAX 3 2
+CON: 1 1 <= 4
+CON: 1 1 >= 10

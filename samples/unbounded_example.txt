@@ -1,0 +1,6 @@
+# Sınırsız (Unbounded) Çözüm Testi
+# Max Z = 2*X1 + X2  |  X1 - X2 <= 10,  2*X1 - X2 <= 40
+NAME: Sınırsız Çözüm Örneği (Unbounded)
+OBJ: MAX 2 1
+CON: 1 -1 <= 10
+CON: 2 -1 <= 40

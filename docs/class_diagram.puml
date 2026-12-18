@@ -1,0 +1,169 @@
+@startuml SimplexClassDiagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package "Models" {
+    enum ObjectiveType {
+        Maximize
+        Minimize
+    }
+
+    enum ConstraintRelation {
+        LessThanOrEqual
+        GreaterThanOrEqual
+        Equal
+    }
+
+    enum SolutionStatus {
+        Optimal
+        Unbounded
+        Infeasible
+        MaxIterationsReached
+    }
+
+    class Constraint {
+        - _coefficients: double[]
+        + Coefficients: IReadOnlyList<double>
+        + Relation: ConstraintRelation
+        + Rhs: double
+        + Constraint(coefficients: double[], relation: ConstraintRelation, rhs: double)
+        + GetRelationSymbol(): string
+    }
+
+    class LinearProgram {
+        - _objectiveCoefficients: double[]
+        - _constraints: List<Constraint>
+        + Name: string
+        + Objective: ObjectiveType
+        + ObjectiveCoefficients: IReadOnlyList<double>
+        + Constraints: IReadOnlyList<Constraint>
+        + VariableCount: int
+        + ConstraintCount: int
+        + LinearProgram(name: string, objective: ObjectiveType, objectiveCoefficients: double[], constraints: IEnumerable<Constraint>)
+    }
+
+    class IterationSnapshot {
+        + IterationNumber: int
+        + ColumnHeaders: IReadOnlyList<string>
+        + BasicVariables: IReadOnlyList<string>
+        + ZRowFormatted: IReadOnlyList<string>
+        + ConstraintMatrix: double[,]
+        + RhsValues: double[]
+        + Ratios: double?[]
+        + PivotRow: int?
+        + PivotColumn: int?
+        + DecisionNote: string
+    }
+
+    class SimplexSolution {
+        + Status: SolutionStatus
+        + ObjectiveValue: double
+        + DecisionVariables: IReadOnlyDictionary<string, double>
+        + AuxiliaryVariables: IReadOnlyDictionary<string, double>
+        + Iterations: IReadOnlyList<IterationSnapshot>
+        + Message: string
+    }
+}
+
+package "Core" {
+    interface ILinearProgramSolver {
+        + Solve(problem: LinearProgram): SimplexSolution
+    }
+
+    class BigMValue <<struct>> {
+        + Real: double
+        + MCoeff: double
+        + IsNegative: bool
+        + HasMComponent: bool
+        + CompareTo(other: BigMValue): int
+        + ToDisplayString(): string
+    }
+
+    class SimplexTableau {
+        - _matrix: double[,]
+        - _rhs: double[]
+        - _zRow: BigMValue[]
+        - _zRhs: BigMValue
+        - _basicVarIndices: int[]
+        - _isArtificial: bool[]
+        + SimplexTableau(problem: LinearProgram)
+        + FindEnteringColumn(): int
+        + FindLeavingRow(pivotCol: int, out ratios: double?[]): int
+        + Pivot(pivotRow: int, pivotCol: int): void
+        + HasPositiveArtificialInBasis(): bool
+        + GetObjectiveValue(originalObjective: ObjectiveType): double
+        + ExtractVariables(): (Dictionary<string, double>, Dictionary<string, double>)
+        + CreateSnapshot(...): IterationSnapshot
+    }
+
+    class BigMSimplexSolver {
+        - _maxIterations: int
+        + BigMSimplexSolver(maxIterations: int = 200)
+        + Solve(problem: LinearProgram): SimplexSolution
+    }
+}
+
+package "IO" {
+    class ProblemParser <<static>> {
+        + {static} ParseFile(filePath: string): LinearProgram
+    }
+
+    class ConsoleInterface {
+        + PrintHeader(): void
+        + ShowMainMenu(): int
+        + ReadProblemFromConsole(): LinearProgram
+        + ReadFilePath(): string
+        + FormatProblemSummary(problem: LinearProgram): string
+        + FormatSolutionReport(problem: LinearProgram, solution: SimplexSolution, includeTableaux: bool): string
+        + FormatTableau(snap: IterationSnapshot): string
+    }
+}
+
+package "Testing" {
+    class TestCase {
+        + Id: string
+        + Description: string
+        + SampleFilePath: string
+        + ExpectedStatus: SolutionStatus
+        + ExpectedObjective: double?
+        + ExpectedVariables: IReadOnlyDictionary<string, double>?
+    }
+
+    class TestRunner {
+        - _solver: ILinearProgramSolver
+        - _ui: ConsoleInterface
+        + TestRunner(solver: ILinearProgramSolver, ui: ConsoleInterface)
+        + RunAllAndSave(baseDir: string, outputPath: string): bool
+    }
+}
+
+class Program <<static>> {
+    + {static} Main(args: string[]): int
+}
+
+LinearProgram *-- "1..*" Constraint : contains
+LinearProgram --> ObjectiveType
+Constraint --> ConstraintRelation
+SimplexSolution *-- "1..*" IterationSnapshot : records
+SimplexSolution --> SolutionStatus
+
+BigMSimplexSolver ..|> ILinearProgramSolver : implements
+BigMSimplexSolver ..> SimplexTableau : creates & pivots
+BigMSimplexSolver ..> LinearProgram : solves
+BigMSimplexSolver ..> SimplexSolution : returns
+SimplexTableau *-- BigMValue : Z-row symbolic values
+SimplexTableau ..> IterationSnapshot : creates
+
+ConsoleInterface ..> LinearProgram : reads / formats
+ConsoleInterface ..> SimplexSolution : formats
+ProblemParser ..> LinearProgram : creates
+
+TestRunner --> ILinearProgramSolver : uses
+TestRunner --> ConsoleInterface : uses
+TestRunner ..> TestCase : executes
+TestRunner ..> ProblemParser : uses
+
+Program ..> ILinearProgramSolver : creates BigMSimplexSolver
+Program ..> ConsoleInterface : uses
+Program ..> TestRunner : runs
+@enduml

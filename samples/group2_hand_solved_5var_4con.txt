@@ -1,0 +1,9 @@
+# 2. Grup Elle Çözümlü Ana Doğrusal Optimizasyon Örneği (5 Değişken, 4 Kısıt)
+# Beklenen Optimal Sonuç: Z* = 26000/11 (2363.6364)
+# X1 = 180/11 (16.3636), X2 = 210/11 (19.0909), X3 = 250/11 (22.7273), X4 = 0, X5 = 0, S4 = 100/11 (9.0909)
+NAME: 2. Grup Ana Örneği (5 Değişken, 4 Kısıt)
+OBJ: MAX 40 30 50 25 35
+CON: 2 1 3 1 2 <= 120
+CON: 1 2 2 3 1 <= 100
+CON: 3 2 1 1 2 <= 110
+CON: 1 1 2 2 3 <= 90
