@@ -1,116 +1,105 @@
-# ENM301 / YZM205 — Disiplinler Arası Optimizasyon Projesi (2. Grup)
+# Big-M Simplex Optimization Solver (C# OOP)
 
-**Konu 2:** Doğrusal Optimizasyon Problemi — **Big-M Simplex Algoritması** (C# OOP Komut Satırı Uygulaması)  
-**Üniversite:** Samsun Üniversitesi — Endüstri Mühendisliği (`ENM301`) & Yazılım Mühendisliği (`YZM205`)
+![C#](https://img.shields.io/badge/C%23-OOP-512BD4?logo=csharp&logoColor=white)
+![.NET](https://img.shields.io/badge/.NET-11.0-512BD4?logo=dotnet&logoColor=white)
+![Algorithm](https://img.shields.io/badge/Algorithm-Big--M%20Simplex-2ea44f)
+![PlantUML](https://img.shields.io/badge/UML-PlantUML-orange)
+![Tests](https://img.shields.io/badge/Tests-4%2F4%20Passing-brightgreen)
 
----
-
-## Proje Özeti ve Özellikler
-
-Bu uygulama, doğrusal programlama (LP) problemlerini **Big-M Simplex** yöntemiyle çözen nesne yönelimli (OOP) bir C# konsol uygulamasıdır:
-
-- **Dinamik boyut:** Minimum gereksinim olan **5 değişken / 4 kısıt** (ve üstü/altı) tüm doğrusal programlama problemlerini çözer.
-- **Tam Big-M desteği:** Hem **Maksimizasyon** hem **Minimizasyon** amaç fonksiyonlarını ve `<=`, `>=`, `=` kısıt türlerini destekler.
-- **Sembolik `BigMValue` yapısı:** `Real + MCoeff * M` gösterimiyle büyük `M` değerlerinden kaynaklanan sayısal yuvarlama hatalarını ortadan kaldırır ve tablolarda `M-2`, `-M-3` gibi gerçek sembolik katsayıları gösterir.
-- **Özel durum tespiti:** **Optimal**, **Sınırsız (Unbounded)** ve **Çözümsüz (Infeasible)** durumlarını otomatik algılar.
-- **Katmanlı OOP Mimarisi:** Çözüm mantığı (`Core/`) girdi–çıktı (`IO/`) katmanından tamamen ayrıdır; `ILinearProgramSolver` arayüzü ile gevşek bağlı (low coupling) tasarlanmıştır.
+Doğrusal programlama (Linear Programming) problemlerini **Big-M Simplex** yöntemiyle çözen, çözüm mantığı ile komut satırı girdi/çıktı katmanı tamamen ayrılmış nesne yönelimli (OOP) C# konsol uygulaması.
 
 ---
 
-## Klasör ve Mimari Yapısı
+## Proje Kapsamı ve Özellikler
+
+- [x] **Dinamik Problem Desteği:** Minimum gereksinim olan **5 değişken / 4 kısıt** (ve üstü/altı) tüm doğrusal optimizasyon problemlerini dinamik olarak çözer.
+- [x] **Tam Big-M Simplex Motoru:** Hem **Maksimizasyon** hem **Minimizasyon** amaç fonksiyonlarını ve `<=`, `>=`, `=` kısıt türlerini destekler.
+- [x] **Sembolik `BigMValue` Yapısı:** `Real + MCoeff * M` gösterimiyle büyük sayısal `M` yuvarlama hatalarını ortadan kaldırır; iterasyon tablolarında `-M-3`, `M-2` gibi gerçek sembolik katsayıları gösterir.
+- [x] **Özel Durum Tespiti:** **Optimal**, **Sınırsız (`Unbounded`)** ve **Çözümsüz (`Infeasible`)** durumlarını otomatik algılar.
+- [x] **Katmanlı OOP & UML Tasarımı:** `Models`, `Core`, `IO` ve `Testing` katmanlarına ayrılmış mimari ile uygulamayla birebir uyumlu PlantUML **Sınıf** ve **Sıralama** diyagramları.
+
+---
+
+## Doğrulama ve Test Sonuçları (4 Senaryo)
+
+Tüm test senaryoları `dotnet run -- --test` komutuyla tekrarlanabilir şekilde çalıştırılır ve tam iterasyon tabloları `outputs/test_results.txt` dosyasına kaydedilir:
+
+| Test ID | Senaryo | Beklenen Durum | Beklenen $Z^*$ | Gerçekleşen $Z^*$ | Sonuç |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **TEST-1** | 2. Grup Elle Çözümlü Ana Örnek (5 Değişken, 4 Kısıt, Max) | `Optimal` | `26000/11` (`2363.6364`) | `2363.6364` | **PASS** |
+| **TEST-2** | Big-M Minimizasyon (`>=` ve `=`, 5 Değişken, 4 Kısıt) | `Optimal` | `14` | `14` | **PASS** |
+| **TEST-3** | Sınırsız Çözüm Kontrolü | `Unbounded` | `∞` | `Unbounded` | **PASS** |
+| **TEST-4** | Çözümsüz Problem Kontrolü (Big-M Yapay Değişken) | `Infeasible` | — | `Infeasible` | **PASS** |
+
+> **TEST-1 Doğrulama Notu:** `X1 = 180/11 (16.3636)`, `X2 = 210/11 (19.0909)`, `X3 = 250/11 (22.7273)`, `X4 = 0`, `X5 = 0`, `S4 = 100/11 (9.0909)` değerleri ve tüm ara pivot adımları Endüstri Mühendisliği ekibinin elle çözümüyle **%100 birebir örtüşmektedir**.
+
+---
+
+## Örnek Konsol Çıktısı (TEST-1 Final Tablosu)
 
 ```text
-SimplexOptimizationApp/
-├── Program.cs                        # Komut satırı giriş noktası (etkileşimli menü / --test / --file)
-├── Models/                           # Domain modelleri ve enum'lar (kapsüllenmiş veri sınıfları)
-│   ├── ObjectiveType.cs
-│   ├── ConstraintRelation.cs
-│   ├── SolutionStatus.cs
-│   ├── Constraint.cs
-│   ├── LinearProgram.cs
-│   ├── IterationSnapshot.cs
-│   └── SimplexSolution.cs
-├── Core/                             # Saf matematiksel çözüm katmanı (Console I/O içermez)
-│   ├── ILinearProgramSolver.cs
-│   ├── BigMValue.cs
-│   ├── SimplexTableau.cs
-│   └── BigMSimplexSolver.cs
-├── IO/                               # Girdi/Çıktı katmanı (Dosya okuma + Konsol arayüzü)
-│   ├── ProblemParser.cs
-│   └── ConsoleInterface.cs
-├── Testing/                          # Tekrarlanabilir otomatik test ve doğrulama katmanı
-│   ├── TestCase.cs
-│   └── TestRunner.cs
-├── samples/                          # Örnek problem girdi dosyaları (.txt)
-├── outputs/                          # Kaydedilmiş test çıktıları (test_results.txt)
-└── docs/                             # PlantUML diyagramları (class_diagram.puml, sequence_diagram.puml)
+--- İterasyon 3 Tablosu ---
+Temel           X1        X2        X3        X4        X5        S1        S2        S3        S4       RHS     Ratio
+----------------------------------------------------------------------------------------------------------------------
+Z                0         0         0      6.82      1.36     11.82      5.45      3.64         0   2363.64         -
+X3               0         0         1      0.36      0.27      0.36      0.09     -0.27         0     22.73         -
+X2               0         1         0      1.55     -0.09     -0.45      0.64      0.09         0     19.09         -
+X1               1         0         0     -0.82      0.64      0.18     -0.45      0.36         0     16.36         -
+S4               0         0         0      0.55      1.91     -0.45     -0.36      0.09         1      9.09         -
+  Not: Z satırındaki tüm indirgenmiş maliyet katsayıları >= 0 -> Optimal çözüme ulaşıldı.
 ```
 
 ---
 
-## Derleme ve Çalıştırma
+## Kurulum ve Çalıştırma
 
-### Gereksinimler
-- .NET SDK (`dotnet --version` ile kontrol edilebilir)
+### 1. Repoyu Klonlayın
+```powershell
+git clone https://github.com/TheBerceste/SimplexOptimizationApp.git
+cd SimplexOptimizationApp
+```
 
-### 1) Derleme
+### 2. Projeyi Derleyin
 ```powershell
 dotnet build
 ```
 
-### 2) Etkileşimli Konsol Modu
+### 3. Etkileşimli Konsol Uygulamasını Çalıştırın
 ```powershell
 dotnet run
 ```
-Açılan menüden:
-- `[1]` 2. Grup 5 değişken / 4 kısıtlı ana örneğini çöz
-- `[2]` Manuel yeni problem gir
-- `[3]` `.txt` dosyasından problem yükle ve çöz
-- `[4]` Tüm otomatik testleri çalıştır ve `outputs/test_results.txt` dosyasına kaydet
 
-### 3) Otomatik Test Paketini Tek Komutla Çalıştırma
+### 4. Otomatik Test Paketini veya Tek Bir Girdi Dosyasını Çalıştırın
 ```powershell
+# Tüm doğrulama testlerini çalıştır ve outputs/test_results.txt dosyasına kaydet
 dotnet run -- --test
-```
-Bu komut `samples/` klasöründeki 4 test senaryosunu çalıştırır, beklenen ve gerçekleşen sonuçları karşılaştırır ve tam raporu `outputs/test_results.txt` dosyasına kaydeder.
 
-### 4) Tek Bir Girdi Dosyasını Çözme
-```powershell
+# Belirli bir .txt girdi dosyasını çöz
 dotnet run -- --file samples/group2_hand_solved_5var_4con.txt
 ```
 
 ---
 
-## Örnek Girdi Formatı (`samples/group2_hand_solved_5var_4con.txt`)
+## Klasör Yapısı
 
 ```text
-NAME: 2. Grup Ana Örneği (5 Değişken, 4 Kısıt)
-OBJ: MAX 40 30 50 25 35
-CON: 2 1 3 1 2 <= 120
-CON: 1 2 2 3 1 <= 100
-CON: 3 2 1 1 2 <= 110
-CON: 1 1 2 2 3 <= 90
+SimplexOptimizationApp/
+├── Core/                     # Saf Big-M Simplex çözüm motoru (ILinearProgramSolver, BigMValue, SimplexTableau, BigMSimplexSolver)
+├── Models/                   # Kapsüllenmiş veri modelleri ve enum'lar (LinearProgram, Constraint, SimplexSolution, IterationSnapshot)
+├── IO/                       # Konsol arayüzü (ConsoleInterface) ve dosya okuyucu (ProblemParser)
+├── Testing/                  # Otomatik test koşucusu (TestRunner, TestCase)
+├── samples/                  # Örnek girdi dosyaları (.txt)
+├── outputs/                  # Kaydedilmiş doğrulama çıktıları (test_results.txt)
+├── docs/                     # PlantUML diyagramları (class_diagram.puml, sequence_diagram.puml)
+├── Program.cs
+├── SimplexOptimizationApp.csproj
+├── .gitignore
+└── README.md
 ```
 
 ---
 
-## Doğrulama ve Test Sonuçları Özeti
+## Geliştirici
 
-| Test ID | Senaryo | Beklenen Durum | Beklenen $Z^*$ | Gerçekleşen $Z^*$ | Sonuç |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| **TEST-1** | 2. Grup Elle Çözümlü Ana Örnek (5 Değişken, 4 Kısıt, Max) | `Optimal` | `26000/11` (`2363.6364`) | `2363.6364` | **PASS** |
-| **TEST-2** | Big-M Minimizasyon (`>=` ve `=`, 5 Değişken, 4 Kısıt) | `Optimal` | `14` | `14` | **PASS** |
-| **TEST-3** | Sınırsız Çözüm Örneği | `Unbounded` | `∞` | `Unbounded` | **PASS** |
-| **TEST-4** | Çözümsüz Problem (Big-M Yapay Değişken) | `Infeasible` | — | `Infeasible` | **PASS** |
-
-- **TEST-1 Karar Değişkenleri Doğrulaması:** `X1 = 180/11 (16.3636)`, `X2 = 210/11 (19.0909)`, `X3 = 250/11 (22.7273)`, `X4 = 0`, `X5 = 0`, `S4 = 100/11 (9.0909)` — Endüstri Mühendisliği ekibinin elle çözdüğü 3 iterasyonluk tablo ile **%100 birebir örtüşmektedir.**
-
----
-
-## UML Diyagramları
-
-`docs/` klasöründe uygulamayla birebir uyumlu iki PlantUML diyagramı yer alır:
-- `docs/class_diagram.puml` — UML Sınıf Diyagramı
-- `docs/sequence_diagram.puml` — UML Sıralama (Sequence) Diyagramı
-
-Görsel olarak görüntülemek için VS Code PlantUML eklentisi (`Alt + D`) veya [PlantUML Web Server](https://www.plantuml.com/plantuml/uml) kullanılabilir.
+**İlayda Dinçer** – Samsun Üniversitesi, Yazılım Mühendisliği  
+Ders: *YZM205 – Nesne Yönelimli Programlama Laboratuvarı & ENM301 – Operations Research II (2. Grup)*
